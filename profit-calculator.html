@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>순수익 한눈에</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1b1b1f;
+    --muted: #5a5a63;
+    --line: #d8dee6;
+    --accent: #0b4bb5;
+    --good: #0b6b3a;
+    --good-bg: #e8f5ec;
+    --bad: #b3261e;
+    --bad-bg: #fdecea;
+    --zero-bg: #eef1f4;
+    --input-border: #6b7280;
+    --focus: #0b4bb5;
+  }
+  html { font-size: 16px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  [hidden] { display: none !important; }
+  .wrap {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  .site-header {
+    background: #ffffff;
+    border-bottom: 1px solid var(--line);
+  }
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+  .eyebrow {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .lede {
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .month-box {
+    min-width: 220px;
+    flex: 0 1 280px;
+  }
+  .month-box label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .month-box input {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+  }
+  .hint {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  main {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 2px 10px rgba(20, 30, 40, 0.05);
+  }
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.35;
+  }
+  .card-head p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .field {
+    margin: 0 0 18px;
+  }
+  .field:last-of-type { margin-bottom: 0; }
+  .field-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  label {
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+  .req {
+    margin-left: 4px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .field-state {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+  .field-state.is-empty { color: #8a4b00; }
+  .field-state.is-error { color: var(--bad); }
+  .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: #ffffff;
+    padding: 0 10px;
+  }
+  .input-wrap:focus-within {
+    border-color: var(--focus);
+    box-shadow: 0 0 0 3px rgba(11, 75, 181, 0.18);
+  }
+  .input-wrap input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 48px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .input-wrap input:focus { outline: none; }
+  .input-wrap input[aria-invalid="true"] { color: var(--bad); }
+  .unit {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .error {
+    min-height: 1.3em;
+    margin: 4px 0 0;
+    color: var(--bad);
+    font-size: 0.82rem;
+  }
+  fieldset {
+    margin: 22px 0 0;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .expense-hint {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+  }
+  button {
+    min-height: 44px;
+    padding: 9px 16px;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:hover { background: #f2f4f7; }
+  button:focus-visible,
+  input:focus-visible,
+  month-box input:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .progress {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .result-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfcfe 100%);
+  }
+  .result-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .empty-state {
+    padding: 28px 8px;
+    text-align: center;
+  }
+  .empty-state p {
+    margin: 0 0 8px;
+  }
+  .empty-state .muted {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .result-message {
+    margin: 0;
+    padding: 18px;
+    border: 1px solid #f0c9c5;
+    border-radius: 10px;
+    background: var(--bad-bg);
+    color: #7d1b16;
+  }
+  .result-message strong {
+    display: block;
+    margin-bottom: 6px;
+  }
+  .error-list {
+    margin: 8px 0 0;
+    padding-left: 1.2em;
+  }
+  .status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .badge-good { color: var(--good); background: var(--good-bg); }
+  .badge-bad { color: var(--bad); background: var(--bad-bg); }
+  .badge-zero { color: var(--text); background: var(--zero-bg); }
+  .badge-warn { color: #7a4300; background: #fff3cd; }
+  .result-label {
+    margin: 0 0 2px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+  .net-profit {
+    margin: 0;
+    font-size: clamp(2rem, 7vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .net-profit::-webkit-scrollbar { display: none; }
+  .approx {
+    margin: 2px 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .margin {
+    margin: 10px 0 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .margin .muted {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+  }
+  .formula {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f2f5f9;
+    color: #333b45;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .note {
+    margin: 10px 0 0;
+    color: #7a4300;
+    font-size: 0.85rem;
+  }
+  .note.neutral {
+    color: var(--muted);
+  }
+  hr {
+    margin: 18px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .summary-grid > div {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #ffffff;
+  }
+  .summary-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .summary-grid strong {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart {
+    margin-top: 18px;
+  }
+  .bar {
+    display: flex;
+    width: 100%;
+    height: 30px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: #eef1f4;
+  }
+  .seg {
+    height: 100%;
+    min-width: 0;
+  }
+  .seg-labor { background: #2f6f9f; }
+  .seg-rent { background: #4f8fc9; }
+  .seg-ingredients { background: #79aecb; }
+  .seg-other { background: #a9c6da; }
+  .seg-profit { background: #2f7d4f; }
+  .legend {
+    display: grid;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+  .legend li {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+  .legend-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+  .legend-swatch.labor { background: #2f6f9f; }
+  .legend-swatch.rent { background: #4f8fc9; }
+  .legend-swatch.ingredients { background: #79aecb; }
+  .legend-swatch.other { background: #a9c6da; }
+  .legend-swatch.profit { background: #2f7d4f; }
+  .legend-name { font-weight: 700; }
+  .legend-value { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+  .chart-empty {
+    margin: 0;
+    padding: 14px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .compare {
+    display: grid;
+    gap: 10px;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: 78px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 0.9rem;
+  }
+  .compare-label { font-weight: 700; }
+  .compare-track {
+    height: 22px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #eef1f4;
+  }
+  .compare-fill {
+    display: block;
+    height: 100%;
+  }
+  .fill-revenue { background: #2f6f9f; }
+  .fill-cost { background: #b3261e; }
+  .compare-value {
+    min-width: 92px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-note {
+    margin: 10px 0 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  h3 {
+    margin: 22px 0 10px;
+    font-size: 1rem;
+  }
+  .breakdown {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .breakdown li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid #e7eaee;
+    font-size: 0.92rem;
+  }
+  .bd-name { font-weight: 700; }
+  .bd-value {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .breakdown li.bd-total,
+  .breakdown li.bd-profit {
+    border-bottom: 0;
+    font-weight: 800;
+  }
+  .breakdown li.bd-total { padding-top: 14px; }
+  .breakdown li.bd-profit .bd-value { color: var(--text); }
+  .disclaimer {
+    margin: 18px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .mobile-summary {
+    display: none;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  noscript p {
+    max-width: 1120px;
+    margin: 16px auto;
+    padding: 14px 16px;
+    background: #fff3cd;
+    border-radius: 8px;
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+      gap: 24px;
+    }
+    .result-card {
+      position: sticky;
+      top: 24px;
+    }
+    .card { padding: 24px; }
+  }
+  @media (max-width: 767px) {
+    body { padding-bottom: 104px; }
+    .header-inner {
+      align-items: flex-start;
+      padding-top: 22px;
+      padding-bottom: 20px;
+    }
+    .month-box {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+    .card {
+      padding: 18px;
+      border-radius: 12px;
+    }
+    .summary-grid {
+      grid-template-columns: 1fr;
+    }
+    .compare-row {
+      grid-template-columns: 68px 1fr auto;
+    }
+    .compare-value {
+      min-width: 82px;
+      font-size: 0.82rem;
+    }
+    .mobile-summary {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: #ffffff;
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 16px rgba(20, 30, 40, 0.08);
+      font-size: 0.9rem;
+    }
+    .mobile-summary strong {
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  @media (max-width: 360px) {
+    .wrap { padding: 0 12px; }
+    .card { padding: 16px; }
+    .compare-row { grid-template-columns: 60px 1fr auto; }
+    .compare-value { min-width: 74px; font-size: 0.78rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div>
+      <p class="eyebrow">매장 운영 계산 도구</p>
+      <h1>순수익 한눈에</h1>
+      <p class="lede">월 매출과 비용을 입력하면 순수익과 순수익률을 바로 확인해요.</p>
+    </div>
+    <div class="month-box">
+      <label for="month">기준 월</label>
+      <input type="month" id="month">
+      <p class="hint">선택 사항이에요. 계산에는 쓰지 않고 결과 기준으로만 표시해요.</p>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="layout">
+    <section class="card input-card" aria-labelledby="input-title">
+      <div class="card-head">
+        <h2 id="input-title">월 매출과 비용</h2>
+        <p>5개 항목을 입력하면 바로 계산돼요.</p>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="revenue">월 매출 <span class="req">필수</span></label>
+          <span class="field-state" id="revenue-state">미입력</span>
+        </div>
+        <div class="input-wrap">
+          <input id="revenue" name="revenue" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="revenue-hint revenue-error">
+          <span class="unit" aria-hidden="true">원</span>
+        </div>
+        <p class="hint" id="revenue-hint">음식·음료 판매 대금 총액이에요. 부가세 포함 여부를 매출과 비용 모두 같은 기준으로 맞춰 주세요.</p>
+        <p class="error" id="revenue-error" role="alert"></p>
+      </div>
+
+      <fieldset>
+        <legend>비용 항목</legend>
+        <p class="expense-hint">네 항목을 각각 입력해요. 없으면 0을 입력해요.</p>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="labor">인건비 <span class="req">필수</span></label>
+            <span class="field-state" id="labor-state">미입력</span>
+          </div>
+          <div class="input-wrap">
+            <input id="labor" name="labor" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="labor-hint labor-error">
+            <span class="unit" aria-hidden="true">원</span>
+          </div>
+          <p class="hint" id="labor-hint">급여와 4대보험 사용자 부담분을 합쳐서 입력해요.</p>
+          <p class="error" id="labor-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="rent">임대료·관리비 <span class="req">필수</span></label>
+            <span class="field-state" id="rent-state">미입력</span>
+          </div>
+          <div class="input-wrap">
+            <input id="rent" name="rent" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="rent-hint rent-error">
+            <span class="unit" aria-hidden="true">원</span>
+          </div>
+          <p class="hint" id="rent-hint">임대료와 건물·시설 관리비를 합쳐서 입력해요.</p>
+          <p class="error" id="rent-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="ingredients">재료·식자재비 <span class="req">필수</span></label>
+            <span class="field-state" id="ingredients-state">미입력</span>
+          </div>
+          <div class="input-wrap">
+            <input id="ingredients" name="ingredients" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="ingredients-hint ingredients-error">
+            <span class="unit" aria-hidden="true">원</span>
+          </div>
+          <p class="hint" id="ingredients-hint">식재료와 주류 원가 등 판매에 직접 드는 비용이에요.</p>
+          <p class="error" id="ingredients-error" role="alert"></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="other">기타 운영비 <span class="req">필수</span></label>
+            <span class="field-state" id="other-state">미입력</span>
+          </div>
+          <div class="input-wrap">
+            <input id="other" name="other" type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="other-hint other-error">
+            <span class="unit" aria-hidden="true">원</span>
+          </div>
+          <p class="hint" id="other-hint">전기·수도·통신·배달 수수료·포장재 등 나머지 비용이에요.</p>
+          <p class="error" id="other-error" role="alert"></p>
+        </div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="button" id="clear">모두 지우기</button>
+        <span class="progress" id="progress">입력 0/5</span>
+      </div>
+    </section>
+
+    <section class="card result-card" aria-labelledby="result-title">
+      <div class="result-head">
+        <h2 id="result-title">결과</h2>
+        <span class="progress" id="result-progress">입력 0/5</span>
+      </div>
+
+      <div class="empty-state" id="empty-state">
+        <p><strong>5개 항목을 입력하면 순수익과 순수익률이 표시돼요.</strong></p>
+        <p class="muted">빈칸은 0으로 계산해요. 비용이 없는 항목은 0을 입력해 주세요.</p>
+      </div>
+
+      <div class="result-message" id="error-panel" hidden>
+        <strong>입력을 확인해 주세요</strong>
+        <ul class="error-list" id="error-list"></ul>
+      </div>
+
+      <div id="result-content" hidden>
+        <div class="status-row">
+          <span class="badge" id="status-badge">손익분기</span>
+          <span class="badge badge-warn" id="missing-badge" hidden>미입력 0칸</span>
+        </div>
+
+        <p class="result-label">월 순수익</p>
+        <p class="net-profit" id="net-profit">0원</p>
+        <p class="approx" id="approx">약 0원</p>
+        <p class="margin"><span id="margin">계산 불가</span><span class="muted">매출 대비 순수익률</span></p>
+        <p class="formula" id="formula"></p>
+        <p class="note neutral" id="note"></p>
+
+        <hr>
+
+        <div class="summary-grid">
+          <div>
+            <span class="summary-label">비용 합계</span>
+            <strong id="cost-total">0원</strong>
+          </div>
+          <div>
+            <span class="summary-label">매출 대비 비용 비중</span>
+            <strong id="cost-share">—</strong>
+          </div>
+        </div>
+
+        <div class="chart" id="chart"></div>
+
+        <h3>항목별 내역</h3>
+        <ul class="breakdown" id="breakdown"></ul>
+
+        <p class="disclaimer">가정 기반 계산이에요. 세금·감가상각·대출 이자는 포함하지 않아요.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="mobile-summary" id="mobile-summary" aria-hidden="true"></div>
+<div class="sr-only" id="sr-live" aria-live="polite"></div>
+
+<noscript>
+  <p>이 계산기을 사용하려면 JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  var fieldIds = ["revenue", "labor", "rent", "ingredients", "other"];
+  var names = {
+    revenue: "월 매출",
+    labor: "인건비",
+    rent: "임대료·관리비",
+    ingredients: "재료·식자재비",
+    other: "기타 운영비"
+  };
+  var els = {};
+  var touched = false;
+  var timer = null;
+  var nf = new Intl.NumberFormat("ko-KR");
+
+  function $(id) { return document.getElementById(id); }
+
+  fieldIds.forEach(function (id) {
+    els[id] = {
+      input: $(id),
+      state: $(id + "-state"),
+      error: $(id + "-error")
+    };
+  });
+
+  function currentMonth() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1);
+    if (m.length < 2) m = "0" + m;
+    return d.getFullYear() + "-" + m;
+  }
+
+  function formatWon(n) {
+    return nf.format(n);
+  }
+
+  function parseAmount(input) {
+    var raw = input.value.trim();
+    if (raw === "") return { value: null, error: "" };
+    if (raw.indexOf("-") !== -1) return { error: "음수는 입력할 수 없어요." };
+    if (/[^0-9.,\s]/.test(raw)) return { error: "숫자와 쉼표만 입력할 수 있어요." };
+    var cleaned = raw.replace(/[\s,]/g, "");
+    if (cleaned === "") return { error: "숫자를 입력해 주세요." };
+    if (!/^\d+(\.\d+)?$/.test(cleaned)) return { error: "숫자만 입력해 주세요." };
+    if (cleaned.split(".")[0].length > 12) return { error: "12자리 이내로 입력해 주세요." };
+    var n = Number(cleaned);
+    if (!Number.isFinite(n)) return { error: "숫자를 확인해 주세요." };
+    var rounded = Math.round(n);
+    if (!Number.isSafeInteger(rounded)) return { error: "숫자가 너무 커요." };
+    return { value: rounded, error: "" };
+  }
+
+  function readAll() {
+    var data = {};
+    var hasError = false;
+    var filled = 0;
+    var blank = 0;
+    var invalid = 0;
+
+    fieldIds.forEach(function (id) {
+      var p = parseAmount(els[id].input);
+      data[id] = p;
+
+      if (p.error) {
+        hasError = true;
+        invalid++;
+      } else if (p.value === null) {
+        blank++;
+      } else {
+        filled++;
+      }
+
+      if (p.error) {
+        els[id].state.textContent = "입력 오류";
+        els[id].state.className = "field-state is-error";
+      } else if (p.value === null) {
+        els[id].state.textContent = "미입력";
+        els[id].state.className = "field-state is-empty";
+      } else if (p.value === 0) {
+        els[id].state.textContent = "0원";
+        els[id].state.className = "field-state";
+      } else {
+        els[id].state.textContent = "입력됨";
+        els[id].state.className = "field-state";
+      }
+
+      els[id].error.textContent = p.error;
+      els[id].input.setAttribute("aria-invalid", p.error ? "true" : "false");
+    });
+
+    return { data: data, hasError: hasError, filled: filled, blank: blank, invalid: invalid };
+  }
+
+  function calculate(data) {
+    var value = function (id) { return data[id].value === null ? 0 : data[id].value; };
+    var revenue = value("revenue");
+    var labor = value("labor");
+    var rent = value("rent");
+    var ingredients = value("ingredients");
+    var other = value("other");
+    var costTotal = labor + rent + ingredients + other;
+    var profit = revenue - costTotal;
+    var margin = revenue === 0 ? null : profit / revenue * 100;
+    return {
+      revenue: revenue,
+      labor: labor,
+      rent: rent,
+      ingredients: ingredients,
+      other: other,
+      costTotal: costTotal,
+      profit: profit,
+      margin: margin
+    };
+  }
+
+  function approxWon(n) {
+    var abs = Math.abs(n);
+    if (abs < 10000) return "약 " + formatWon(n) + "원";
+    var man = Math.round(abs / 10000);
+    return "약 " + formatWon(man) + "만 원";
+  }
+
+  function renderChart(c) {
+    var chart = $("chart");
+    chart.innerHTML = "";
+
+    if (c.revenue === 0) {
+      chart.innerHTML = '<p class="chart-empty">매출이 0원이라 구성 막대를 계산할 수 없어요.</p>';
+      return;
+    }
+
+    if (c.profit >= 0) {
+      var items = [
+        { name: "인건비", value: c.labor, cls: "labor" },
+        { name: "임대료·관리비", value: c.rent, cls: "rent" },
+        { name: "재료·식자재비", value: c.ingredients, cls: "ingredients" },
+        { name: "기타 운영비", value: c.other, cls: "other" },
+        { name: "순수익", value: c.profit, cls: "profit" }
+      ];
+      var bar = '<div class="bar" role="img" aria-label="매출 구성: ' +
+        items.map(function (i) { return i.name + " " + formatWon(i.value) + "원"; }).join(", ") +
+        '">';
+      items.forEach(function (i) {
+        var width = c.revenue === 0 ? 0 : Math.max(0, i.value / c.revenue * 100);
+        bar += '<span class="seg seg-' + i.cls + '" style="width:' + width + '%"></span>';
+      });
+      bar += "</div>";
+
+      var legend = '<ul class="legend">';
+      items.forEach(function (i) {
+        var share = (i.value / c.revenue * 100).toFixed(1);
+        legend += '<li><span class="legend-swatch ' + i.cls + '"></span>' +
+          '<span class="legend-name">' + i.name + '</span>' +
+          '<span class="legend-value">' + formatWon(i.value) + '원 <span class="muted">' + share + '%</span></span></li>';
+      });
+      legend += "</ul>";
+      chart.innerHTML = bar + legend;
+    } else {
+      chart.innerHTML =
+        '<div class="compare">' +
+          '<div class="compare-row"><span class="compare-label">매출</span>' +
+            '<div class="compare-track"><span class="compare-fill fill-revenue" style="width:100%"></span></div>' +
+            '<span class="compare-value">' + formatWon(c.revenue) + '원</span></div>' +
+          '<div class="compare-row"><span class="compare-label">비용 합계</span>' +
+            '<div class="compare-track"><span class="compare-fill fill-cost" style="width:100%"></span></div>' +
+            '<span class="compare-value">' + formatWon(c.costTotal) + '원</span></div>' +
+        '</div>' +
+        '<p class="chart-note">순수익이 마이너스라서 매출 구성 막대는 표시하지 않고, 매출과 비용을 같은 너비로 비교해요.</p>';
+    }
+  }
+
+  function render() {
+    var r = readAll();
+
+    if (r.hasError) {
+      $("progress").textContent = "입력 확인 필요";
+      $("result-progress").textContent = "입력 확인 필요";
+      $("empty-state").hidden = true;
+      $("result-content").hidden = true;
+      $("error-panel").hidden = false;
+
+      var errors = fieldIds.filter(function (id) { return r.data[id].error !== ""; })
+        .map(function (id) { return "<li>" + names[id] + ": " + r.data[id].error + "</li>"; });
+      $("error-list").innerHTML = errors.join("");
+
+      $("mobile-summary").innerHTML = "<span>입력을 확인해요</span><span>오류를 고쳐 주세요</span>";
+      $("mobile-summary").setAttribute("aria-hidden", "false");
+      $("sr-live").textContent = "입력을 확인해 주세요.";
+      return;
+    }
+
+    $("error-panel").hidden = true;
+    $("mobile-summary").setAttribute("aria-hidden", "true");
+
+    if (!touched) {
+      $("empty-state").hidden = false;
+      $("result-content").hidden = true;
+      $("progress").textContent = "입력 " + r.filled + "/5";
+      $("result-progress").textContent = "입력 " + r.filled + "/5";
+      $("mobile-summary").innerHTML = "<span>5개 항목을 입력해 주세요</span><span>결과는 이쪽에 표시돼요</span>";
+      return;
+    }
+
+    $("empty-state").hidden = true;
+    $("result-content").hidden = false;
+    $("progress").textContent = "입력 " + r.filled + "/5" + (r.filled < 5 ? " · 빈칸은 0으로 계산" : " · 계산 완료");
+    $("result-progress").textContent = "입력 " + r.filled + "/5";
+
+    var c = calculate(r.data);
+    var status = c.profit > 0 ? "흑자" : c.profit < 0 ? "적자" : "손익분기";
+    var badge = $("status-badge");
+    badge.textContent = status;
+    badge.className = "badge " + (status === "흑자" ? "badge-good" : status === "적자" ? "badge-bad" : "badge-zero");
+
+    var missing = $("missing-badge");
+    missing.hidden = r.blank === 0;
+    missing.textContent = r.blank > 0 ? "미입력 " + r.blank + "칸" : "";
+
+    $("net-profit").textContent = formatWon(c.profit) + "원";
+    $("approx").textContent = approxWon(c.profit);
+    $("margin").textContent = c.margin === null ? "계산 불가" : c.margin.toFixed(1) + "%";
+    $("formula").textContent = "매출 " + formatWon(c.revenue) + "원 − 비용 " + formatWon(c.costTotal) + "원 = 순수익 " + formatWon(c.profit) + "원";
+    $("cost-total").textContent = formatWon(c.costTotal) + "원";
+    $("cost-share").textContent = c.revenue === 0 ? "—" : (c.costTotal / c.revenue * 100).toFixed(1) + "%";
+
+    renderChart(c);
+
+    var rows = [
+      ["인건비", c.labor],
+      ["임대료·관리비", c.rent],
+      ["재료·식자재비", c.ingredients],
+      ["기타 운영비", c.other]
+    ];
+    var html = rows.map(function (row) {
+      var share = c.costTotal === 0 ? "—" : (row[1] / c.costTotal * 100).toFixed(1) + "%";
+      return '<li><span class="bd-name">' + row[0] + '</span>' +
+        '<span class="bd-value">' + formatWon(row[1]) + '원 <span class="muted">' + share + '</span></span></li>';
+    }).join("");
+    html += '<li class="bd-total"><span>비용 합계</span><span>' + formatWon(c.costTotal) + '원</span></li>';
+    html += '<li class="bd-profit"><span>순수익</span><span>' + formatWon(c.profit) + '원 <span class="muted">' +
+      (c.margin === null ? "—" : c.margin.toFixed(1) + "%") + '</span></span></li>';
+    $("breakdown").innerHTML = html;
+
+    var notes = [];
+    if (r.blank > 0) notes.push("미입력 " + r.blank + "칸은 0으로 계산했어요. 비용이 없으면 0을 입력해 주세요.");
+    if (c.revenue === 0 && c.profit !== 0) notes.push("매출이 0원이라 순수익률은 계산하지 않아요.");
+    if (c.profit < 0) notes.push("이번 달 비용이 매출보다 커요. 비용 항목을 확인해 주세요.");
+    else if (c.profit === 0) notes.push("매출과 비용이 같아서 손익 0원이에요.");
+    else notes.push("매출에서 비용을 뺀 금액이에요. 가정 기반 계산이에요.");
+    $("note").textContent = notes.join(" ");
+
+    $("mobile-summary").innerHTML =
+      "<span>순수익 <strong>" + formatWon(c.profit) + "원</strong></span>" +
+      "<span>수익률 <strong>" + (c.margin === null ? "계산 불가" : c.margin.toFixed(1) + "%") + "</strong></span>";
+
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function () {
+      $("sr-live").textContent = "순수익 " + formatWon(c.profit) + "원, 순수익률 " +
+        (c.margin === null ? "계산 불가" : c.margin.toFixed(1) + "%");
+    }, 150);
+  }
+
+  function scheduleRender() {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(render, 120);
+  }
+
+  fieldIds.forEach(function (id) {
+    var input = els[id].input;
+
+    input.addEventListener("input", function () {
+      touched = true;
+      scheduleRender();
+    });
+
+    input.addEventListener("blur", function () {
+      var p = parseAmount(input);
+      if (!p.error && p.value !== null) {
+        input.value = formatWon(p.value);
+      }
+      touched = true;
+      render();
+    });
+  });
+
+  $("clear").addEventListener("click", function () {
+    if (!window.confirm("모든 입력을 지울까요?")) return;
+    fieldIds.forEach(function (id) { els[id].input.value = ""; });
+    $("month").value = currentMonth();
+    touched = false;
+    render();
+    els.revenue.input.focus();
+  });
+
+  $("month").value = currentMonth();
+  render();
+})();
+</script>
+</body>
+</html>
